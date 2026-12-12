@@ -54,7 +54,7 @@
 
 ### Hardening left from the pre-landing reviews
 
-**What:** (1) A deploy revision compiled into `api.php` instead of `md5_file(__FILE__)`, which OPcache can fool; (2) on SIGTERM, wait for render threads or remove their generated-image directories; (3) IPv4-mapped `::ffff:` addresses keyed as IPv4 in `client_key()`; (4) keep `.lock` out of the 24 h sweep, sweep dot-file `.part` leftovers, prune expired `stats.ip` keys; (5) heartbeat on its own thread, stopped after repeated render failures so the page shows "offline"; (6) on a lost claim-upload response, release the claim; (7) skip claiming jobs too old to finish before the page's 900 s limit; (8) tests for the remaining untested paths (render timeout, storage 500, IPv6, day rollover, WORKERS cap, flock/SIGTERM, read failure, upload-retry exhaustion, DELIVERED branch, pixel-cap boundary).
+**What:** (1) keep `.lock` out of the 24 h sweep, sweep dot-file `.part` leftovers, prune expired `stats.ip` keys; (2) heartbeat on its own thread, stopped after repeated render failures so the page shows "offline"; (3) skip claiming jobs too old to finish before the page's 900 s limit; (4) a render killed by shutdown before its image directory is known can leave that directory on the worker machine (an open note of PR #6); (5) tests for the remaining untested paths (render timeout, storage 500, IPv6, day rollover, WORKERS cap, flock/SIGTERM, read failure, upload-retry exhaustion, DELIVERED branch, pixel-cap boundary).
 
 **Why:** Each is a rare failure mode or a missing check found by the specialist, red-team, adversarial and Codex reviews of 0.1.5.0; the owner chose to ship the demo first and fix these next (decision "A", 2026-10-22).
 
@@ -75,3 +75,11 @@
 **Effort:** S
 **Priority:** P3
 **Depends on:** None
+
+## Completed
+
+### Booth hardening fixed by PR #6
+
+**What:** Four items of "Hardening left from the pre-landing reviews": a deploy check that OPcache cannot fool (`code_is_current()` in `api.php` and the revision check in `hosting/deploy.sh`, instead of a compiled-in revision); on SIGTERM the worker kills its renders and removes their photo and generated-image directories (`stop()` in `booth-worker/worker.py`); IPv4-mapped `::ffff:` addresses keyed as IPv4 in `client_key()`; a claim whose upload answer was lost is given back (`poll_once()`).
+
+**Completed:** PR #6 (2026-11-27)
