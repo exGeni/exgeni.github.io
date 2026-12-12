@@ -108,7 +108,8 @@ It uploads `styles.json` and `api.php`, waits until the host serves the new `api
 here answer 200, and only then writes two redirect files: `hosting/orlen.htaccess` sends every address in the old booth directory except `api.php` to the page
 here, and `hosting/cv.htaccess` sends the old CV address to `/cv/`. Deploy it after a change to `api.php`,
 `styles.json` or the redirects. Run the worker the same way:
-`with-envars.sh … -- python3 -I booth-worker/worker.py`.
+`with-envars.sh … -- python3 -I booth-worker/worker.py`. It renders on the machine's second Codex sign-in, `~/.codex-go`, with `gpt-6-luna`, and refuses to
+start without that sign-in; `BOOTH_CODEX_HOME` and `BOOTH_CODEX_MODEL` override them.
 
 The `api.php` tests need `php` with GD and the worker tests `python3` and `ffmpeg`; without them they skip.
 
