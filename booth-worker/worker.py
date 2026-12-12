@@ -8,6 +8,9 @@ Job file layout: targi-pracy/orlen/api.php.
 Run through with-envars so the cPanel keys stay off argv:
   with-envars.sh MOCHAHOST_CPANEL_URL MOCHAHOST_CPANEL_USER MOCHAHOST_CPANEL_API_TOKEN -- \
     python3 -I booth-worker/worker.py
+
+Codex renders on the machine's second sign-in, ~/.codex-go, with gpt-6-luna, never the main
+account's model; BOOTH_CODEX_HOME and BOOTH_CODEX_MODEL override them.
 """
 import base64, fcntl, glob, json, os, pathlib, re, shutil, signal, subprocess, sys, tempfile, threading, time
 import urllib.parse, urllib.request, uuid
@@ -22,7 +25,9 @@ POLL, POLL_MAX = 3, 60
 HEARTBEAT = 30                       # api.php refuses new photos when .alive is older than 90 s
 IN, WORK, OUT, ERR = ".in.b64", ".work", ".out.jpg", ".err"
 STYLES_FILE = pathlib.Path(__file__).resolve().parents[1] / "targi-pracy/orlen/styles.json"
-CODEX_IMAGES = pathlib.Path.home() / ".codex/generated_images"
+CODEX_HOME = pathlib.Path(os.environ.get("BOOTH_CODEX_HOME") or pathlib.Path.home() / ".codex-go")
+CODEX_MODEL = os.environ.get("BOOTH_CODEX_MODEL") or "gpt-6-luna"
+CODEX_IMAGES = CODEX_HOME / "generated_images"
 URL = os.environ["MOCHAHOST_CPANEL_URL"].rstrip("/")
 USER = os.environ["MOCHAHOST_CPANEL_USER"]
 AUTH = "cpanel %s:%s" % (USER, os.environ["MOCHAHOST_CPANEL_API_TOKEN"])
@@ -31,6 +36,7 @@ AUTH = "cpanel %s:%s" % (USER, os.environ["MOCHAHOST_CPANEL_API_TOKEN"])
 CODEX_ENV = {k: v for k, v in os.environ.items()
              if k in ("PATH", "HOME", "USER", "LANG", "TERM", "TMPDIR", "NO_PROXY", "no_proxy")
              or k.startswith(("LC_", "CODEX_", "SSL_CERT_", "NODE_EXTRA_CA")) or k.lower().endswith("_proxy")}
+CODEX_ENV["CODEX_HOME"] = str(CODEX_HOME)   # pinned: an inherited CODEX_HOME never moves the booth
 RENDERS = set()     # process group ids of running codex renders, killed on shutdown
 IMAGE_DIRS = set()  # codex thread ids whose generated images are still on this machine
 DELIVERED = set()   # jobs whose result this process uploaded completely
@@ -134,7 +140,7 @@ def render(photo: bytes, scene: str) -> bytes:
             src.write_bytes(photo)
             off = [a for f in CODEX_OFF for a in ("--disable", f)] + mcp_off()
             p = subprocess.Popen(
-                ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--json", "-s", "read-only", *off,
+                ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--json", "-s", "read-only", "-m", CODEX_MODEL, *off,
                  "-c", "web_search=disabled", "-c", "model_reasoning_effort=low",
                  "-C", tmp, PROMPT.format(scene=scene), "-i", str(src)],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -302,6 +308,8 @@ def main():
         fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         sys.exit("booth worker already running")
+    if not (CODEX_HOME / "auth.json").is_file():   # never fall back to another Codex sign-in
+        sys.exit(f"booth worker: no Codex sign-in at {CODEX_HOME} (set BOOTH_CODEX_HOME)")
     for d in glob.glob(os.path.join(tempfile.gettempdir(), "targi-booth-job-*")):  # photos left by a killed run
         shutil.rmtree(d, ignore_errors=True)
     def stop(signum, _frame):   # never leave a codex render running without its supervisor

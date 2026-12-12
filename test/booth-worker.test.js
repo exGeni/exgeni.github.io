@@ -2,6 +2,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 const { fakeCpanel, copySite, run, until } = require("./fake-cpanel");
@@ -79,8 +80,9 @@ async function worker(seed, before = () => {}, extraEnv = {}) {
   fs.writeFileSync(stylesPath, JSON.stringify(styles));
   const home = fs.mkdtempSync(path.join(root, "home-"));
   // Images that are not this worker's: the owner's own Codex output and a sibling of the dir.
-  fs.mkdirSync(path.join(home, ".codex/generated_images/owner-image"), { recursive: true });
-  fs.mkdirSync(path.join(home, ".codex/outside"), { recursive: true });
+  fs.mkdirSync(path.join(home, ".codex-go/generated_images/owner-image"), { recursive: true });
+  fs.mkdirSync(path.join(home, ".codex-go/outside"), { recursive: true });
+  fs.writeFileSync(path.join(home, ".codex-go/auth.json"), "{}"); // the booth's own Codex sign-in
   const bin = fs.mkdtempSync(path.join(root, "bin-"));
   fs.writeFileSync(path.join(bin, "codex"), `#!/usr/bin/env node
 const fs = require("fs"), path = require("path");
@@ -92,11 +94,11 @@ if (a[0] === "mcp") {
   console.log(JSON.stringify([{ name: "gbrain", enabled: stuck || !a.includes("mcp_servers.gbrain.enabled=false") }]));
   process.exit(0);
 }
-fs.appendFileSync(path.join(process.env.HOME, "argv.jsonl"), JSON.stringify({ argv: a, env: Object.keys(process.env) }) + "\\n");
+fs.appendFileSync(path.join(process.env.HOME, "argv.jsonl"), JSON.stringify({ argv: a, env: Object.keys(process.env), codexHome: process.env.CODEX_HOME }) + "\\n");
 if (a.some((x) => x.includes("FAIL_ME"))) process.exit(1);
 if (a.some((x) => x.includes("BAD_THREAD"))) { console.log(JSON.stringify({ type: "thread.started", thread_id: "../outside" })); process.exit(0); }
 const thread = "thread-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
-const dir = path.join(process.env.HOME, ".codex/generated_images", thread);
+const dir = path.join(process.env.CODEX_HOME, "generated_images", thread);
 fs.mkdirSync(dir, { recursive: true });
 if (a.some((x) => x.includes("NO_IMAGE"))) fs.writeFileSync(path.join(dir, "partial.webp"), "x");
 else fs.copyFileSync(a[a.indexOf("-i") + 1], path.join(dir, "exec-1.png"));
@@ -109,7 +111,7 @@ console.log(JSON.stringify({ type: "thread.started", thread_id: thread }));
   });
   const runs = () => fs.existsSync(path.join(home, "argv.jsonl"))
     ? fs.readFileSync(path.join(home, "argv.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
-  const images = () => fs.readdirSync(path.join(home, ".codex/generated_images")).filter((d) => d !== "owner-image");
+  const images = () => fs.readdirSync(path.join(home, ".codex-go/generated_images")).filter((d) => d !== "owner-image");
   return { cp, root, home, runs, images, stop: () => { w.kill(); cp.server.close(); } };
 }
 
@@ -130,7 +132,9 @@ test("worker renders a queued job, uploads the result and deletes the photo", { 
   assert.ok(done, "job finished: " + [...files.keys()].join(", "));
   assert.ok(!files.has("targi-jobs/abc.err"));
   assert.equal(files.get("targi-jobs/abc.out.jpg").body.subarray(0, 2).toString("hex"), "ffd8", "uploads a JPEG");
-  const [{ argv, env }] = w.runs();
+  const [{ argv, env, codexHome }] = w.runs();
+  assert.equal(argv[argv.indexOf("-m") + 1], "gpt-6-luna", "renders on the light model");
+  assert.equal(codexHome, path.join(w.home, ".codex-go"), "renders on the booth's own Codex sign-in");
   const styles = JSON.parse(fs.readFileSync(path.join(w.root, "targi-pracy/orlen/styles.json"), "utf8"));
   assert.ok(argv.some((a) => a.includes(styles.racer.prompt)), "prompt carries the chosen style");
   const off = ["shell_tool", "unified_exec", "view_image", "multi_agent", "browser_use", "computer_use", "tool_suggest", "hooks", "plugins", "apps", "goals", "skill_search"];
@@ -140,6 +144,37 @@ test("worker renders a queued job, uploads the result and deletes the photo", { 
   assert.ok(!env.some((k) => k.startsWith("MOCHAHOST_") || k === "BOOTH_TEST_SECRET"), "codex gets only allow-listed variables");
   assert.ok(files.has("targi-jobs/.alive"), "heartbeat written");
   assert.deepEqual(w.images(), [], "generated image removed locally");
+});
+
+test("worker keeps its Codex sign-in and model pinned, overridable only by its own settings", { skip: skipW }, async () => {
+  const w = await worker((files) => job(files, "pin", "racer"), () => {}, { CODEX_HOME: "/elsewhere" });
+  const done = await until(() => finished(w.cp.files, "pin"), 20000);
+  w.stop();
+  assert.ok(done, "job finished");
+  assert.equal(w.runs()[0].codexHome, path.join(w.home, ".codex-go"), "an inherited CODEX_HOME does not move the booth");
+  const altHome = fs.mkdtempSync(path.join(os.tmpdir(), "booth-codex-"));
+  fs.mkdirSync(path.join(altHome, "generated_images"));
+  fs.writeFileSync(path.join(altHome, "auth.json"), "{}");
+  const o = await worker((files) => job(files, "ovr", "racer"), () => {}, { BOOTH_CODEX_HOME: altHome, BOOTH_CODEX_MODEL: "other-model" });
+  const overDone = await until(() => finished(o.cp.files, "ovr"), 20000);
+  o.stop();
+  assert.ok(overDone && o.cp.files.has("targi-jobs/ovr.out.jpg"), "renders from the overriding Codex home");
+  const [{ argv, codexHome }] = o.runs();
+  assert.equal(codexHome, altHome);
+  assert.equal(argv[argv.indexOf("-m") + 1], "other-model");
+  fs.rmSync(altHome, { recursive: true, force: true });
+});
+
+test("worker refuses to start without the booth's Codex sign-in", { skip: skipW }, async () => {
+  const cp = await fakeCpanel();
+  const root = copySite();
+  const home = fs.mkdtempSync(path.join(root, "home-"));
+  const r = spawnSync("python3", ["-I", path.join(root, "booth-worker/worker.py")], {
+    env: { ...process.env, ...cp.env, HOME: home, TMPDIR: root }, encoding: "utf8", timeout: 20000,
+  });
+  cp.server.close();
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /no Codex sign-in at .*\.codex-go/);
 });
 
 test("worker marks failed renders as errors, cleans up and keeps serving", { skip: skipW }, async () => {
@@ -154,8 +189,8 @@ test("worker marks failed renders as errors, cleans up and keeps serving", { ski
   for (const id of ["bad", "noimg", "badth"]) assert.ok(files.has(`targi-jobs/${id}.err`) && !files.has(`targi-jobs/${id}.out.jpg`), id);
   assert.ok(files.has("targi-jobs/good.out.jpg") && !files.has("targi-jobs/good.err"));
   assert.deepEqual(w.images(), [], "a turn that made no image leaves nothing behind");
-  assert.ok(fs.existsSync(path.join(w.home, ".codex/generated_images/owner-image")), "other images untouched");
-  assert.ok(fs.existsSync(path.join(w.home, ".codex/outside")), "a path-like thread id touches nothing");
+  assert.ok(fs.existsSync(path.join(w.home, ".codex-go/generated_images/owner-image")), "other images untouched");
+  assert.ok(fs.existsSync(path.join(w.home, ".codex-go/outside")), "a path-like thread id touches nothing");
 });
 
 test("worker re-queues the claims a dead run left, half-written results included", { skip: skipW }, async () => {
