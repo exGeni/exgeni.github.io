@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T21:59:24.532Z",
+  "generated_at": "2026-12-12T20:45:33.964Z",
   "scope": [
     "garrytan/gbrain",
     "garrytan/gstack",
@@ -8,19 +8,19 @@
     "moby/buildkit"
   ],
   "totals": {
-    "issues": 230,
+    "issues": 235,
     "pull_requests": 19,
-    "tracked_items": 249,
-    "open_issues": 6,
-    "closed_issues": 224,
+    "tracked_items": 254,
+    "open_issues": 9,
+    "closed_issues": 226,
     "open_pull_requests": 1,
     "closed_pull_requests": 18
   },
   "issue_outcomes": {
-    "total": 230,
-    "open": 6,
-    "completed": 182,
-    "not_planned": 42,
+    "total": 235,
+    "open": 9,
+    "completed": 183,
+    "not_planned": 43,
     "other": 0
   },
   "projects": [
@@ -28,17 +28,17 @@
       "id": "gbrain",
       "name": "GBrain",
       "repo": "garrytan/gbrain",
-      "issues": 107,
+      "issues": 111,
       "pull_requests": 6,
-      "total": 113
+      "total": 117
     },
     {
       "id": "gstack",
       "name": "GStack",
       "repo": "garrytan/gstack",
-      "issues": 93,
+      "issues": 94,
       "pull_requests": 6,
-      "total": 99
+      "total": 100
     },
     {
       "id": "alphaclaw",
@@ -104,9 +104,9 @@
     },
     {
       "month": "2026-12",
-      "issues": 25,
+      "issues": 30,
       "pull_requests": 0,
-      "total": 25
+      "total": 30
     }
   ],
   "adoption": {
