@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T01:14:00.248Z",
+  "generated_at": "2026-12-16T15:59:23.698Z",
   "scope": [
     "garrytan/gbrain",
     "garrytan/gstack",
@@ -8,17 +8,17 @@
     "moby/buildkit"
   ],
   "totals": {
-    "issues": 245,
+    "issues": 246,
     "pull_requests": 19,
-    "tracked_items": 264,
-    "open_issues": 9,
+    "tracked_items": 265,
+    "open_issues": 10,
     "closed_issues": 236,
     "open_pull_requests": 1,
     "closed_pull_requests": 18
   },
   "issue_outcomes": {
-    "total": 245,
-    "open": 9,
+    "total": 246,
+    "open": 10,
     "completed": 189,
     "not_planned": 47,
     "other": 0
@@ -36,9 +36,9 @@
       "id": "gstack",
       "name": "GStack",
       "repo": "garrytan/gstack",
-      "issues": 101,
+      "issues": 102,
       "pull_requests": 6,
-      "total": 107
+      "total": 108
     },
     {
       "id": "alphaclaw",
@@ -104,9 +104,9 @@
     },
     {
       "month": "2026-12",
-      "issues": 40,
+      "issues": 41,
       "pull_requests": 0,
-      "total": 40
+      "total": 41
     }
   ],
   "adoption": {
