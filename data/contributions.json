@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T11:42:36.898Z",
+  "generated_at": "2026-12-18T11:21:26.619Z",
   "scope": [
     "garrytan/gbrain",
     "garrytan/gstack",
@@ -11,15 +11,15 @@
     "issues": 247,
     "pull_requests": 19,
     "tracked_items": 266,
-    "open_issues": 10,
-    "closed_issues": 237,
+    "open_issues": 7,
+    "closed_issues": 240,
     "open_pull_requests": 1,
     "closed_pull_requests": 18
   },
   "issue_outcomes": {
     "total": 247,
-    "open": 10,
-    "completed": 189,
+    "open": 7,
+    "completed": 192,
     "not_planned": 48,
     "other": 0
   },
