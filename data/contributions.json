@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T12:43:13.625Z",
+  "generated_at": "2026-12-23T12:20:37.501Z",
   "scope": [
     "garrytan/gbrain",
     "garrytan/gstack",
@@ -8,18 +8,18 @@
     "moby/buildkit"
   ],
   "totals": {
-    "issues": 249,
+    "issues": 250,
     "pull_requests": 19,
-    "tracked_items": 268,
-    "open_issues": 9,
-    "closed_issues": 240,
+    "tracked_items": 269,
+    "open_issues": 11,
+    "closed_issues": 239,
     "open_pull_requests": 1,
     "closed_pull_requests": 18
   },
   "issue_outcomes": {
-    "total": 249,
-    "open": 9,
-    "completed": 192,
+    "total": 250,
+    "open": 11,
+    "completed": 191,
     "not_planned": 48,
     "other": 0
   },
@@ -44,9 +44,9 @@
       "id": "alphaclaw",
       "name": "AlphaClaw",
       "repo": "garrytan/alphaclaw",
-      "issues": 23,
+      "issues": 24,
       "pull_requests": 6,
-      "total": 29
+      "total": 30
     },
     {
       "id": "openclaw",
@@ -104,9 +104,9 @@
     },
     {
       "month": "2026-12",
-      "issues": 44,
+      "issues": 45,
       "pull_requests": 0,
-      "total": 44
+      "total": 45
     }
   ],
   "adoption": {
