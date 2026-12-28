@@ -144,6 +144,7 @@ export default {
   "footer.tagline": "Open-source work · AI agent infrastructure · Developer tooling",
   "project.legionowo-transit": "Free city bus departures in Legionowo, stop by stop on a map, built from the published timetables.",
   "project.neighbor-food": "Neighbours in one building share home cooking: a QR code in the entrance shows who offers or asks for what. No money. The public link is a demo with invented neighbours.",
+  "project.exgenius-matrix": "A fun screensaver project: Matrix-style falling characters with random symbols and exgenius letters in the ExGenius palette and fonts (JetBrains Mono, Commissioner). Works offline in desktop and mobile browsers.",
   "unavailable": "Data unavailable",
   "snapshot": "Snapshot · {date}",
   "stale": "The data has not refreshed for a few days.",

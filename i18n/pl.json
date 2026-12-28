@@ -147,6 +147,7 @@
   "footer.tagline": "Open source · infrastruktura agentów AI · narzędzia programistyczne",
   "project.legionowo-transit": "Bezpłatna komunikacja miejska w Legionowie: odjazdy z przystanków na mapie, na podstawie opublikowanych rozkładów.",
   "project.neighbor-food": "Sąsiedzi z jednej klatki dzielą się domowym jedzeniem: po zeskanowaniu kodu QR widać, kto co proponuje lub o co prosi. Bez pieniędzy. Link otwiera demo ze zmyślonymi sąsiadami.",
+  "project.exgenius-matrix": "Fun-projekt wygaszacza ekranu: spadające znaki w stylu „Matriksa” oraz litery exgenius w kolorach i krojach pisma ExGenius (JetBrains Mono, Commissioner). Działa w przeglądarce na komputerze i telefonie.",
   "unavailable": "Dane niedostępne",
   "snapshot": "Stan na {date}",
   "stale": "Dane nie były odświeżane od kilku dni.",

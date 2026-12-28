@@ -20,5 +20,16 @@
       "ru": "Соседи по подъезду угощают друг друга домашней едой: по QR-коду видно, кто что предлагает или просит. Без денег. По ссылке открывается демо с выдуманными соседями.",
       "pl": "Sąsiedzi z jednej klatki dzielą się domowym jedzeniem: po zeskanowaniu kodu QR widać, kto co proponuje lub o co prosi. Bez pieniędzy. Link otwiera demo ze zmyślonymi sąsiadami."
     }
+  },
+  {
+    "id": "exgenius-matrix",
+    "name": "ExGenius Matrix",
+    "open_url": "https://exgeni.github.io/exgenius-matrix/",
+    "source_url": "https://github.com/exGeni/exgeni.github.io/tree/main/exgenius-matrix",
+    "description": {
+      "en": "A fun screensaver project: Matrix-style falling characters with random symbols and exgenius letters in the ExGenius palette and fonts (JetBrains Mono, Commissioner). Works offline in desktop and mobile browsers.",
+      "ru": "Фан-проект скринсейвера: падающие символы в духе «Матрицы» и буквы exgenius в фирменных цветах и шрифтах ExGenius (JetBrains Mono, Commissioner). Работает в браузере на ПК и телефоне.",
+      "pl": "Fun-projekt wygaszacza ekranu: spadające znaki w stylu „Matriksa” oraz litery exgenius w kolorach i krojach pisma ExGenius (JetBrains Mono, Commissioner). Działa w przeglądarce na komputerze i telefonie."
+    }
   }
 ]
